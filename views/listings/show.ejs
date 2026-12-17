@@ -1,0 +1,87 @@
+<% layout("/layouts/boilerplate") %>
+<script>
+    window.mapToken="<%=process.env.MAP_TOKEN%>"
+</script>
+<div class="row justify-content-center">
+    <div class="col-8">
+        <h3><%= listing.title %></h3>
+    </div>
+    <div class="col-8 show-card listing-card">
+        <img src="<%=typeof listing.image === 'string' ? listing.image : (listing.image && listing.image.url) || ''%>" class="card-img-top show-img" alt="<%=listing.title%>">
+        <div class="mb-2">Description:<%= listing.description %></div>
+        <div class="mb-2">Owner: <%= listing.owner ? listing.owner.username : "Unknown" %></div>
+        <div class="mb-2">Price: &#8377; <%= listing.price == null ? "Price unavailable" : listing.price.toLocaleString("en-IN") %></div>
+        <div class="mb-2">Location: <%= listing.location %></div>
+        <div class="mb-2">Country: <%= listing.country %></div>
+
+    </div>
+    <% if(currUser && listing.owner && listing.owner._id.equals(currUser._id)){%>
+    <div class="col-8 mt-3 mb-3">
+        <a href="/listings/<%=listing._id%>/edit" class="btn add-btn text-white me-3">Edit</a>
+
+        <form method="POST" action="/listings/<%=listing._id%>?_method=DELETE" class="d-inline">
+            <button class="btn btn-dark">Delete</button>
+        </form>
+    </div>
+    <%}%>
+    <div class="col-8 mb-3">
+        <%if(currUser){%>
+            <hr/>
+        <h4>Leave A Review</h4>
+        <form action="/listings/<%=listing._id%>/review" method="POST" novalidate class="needs-validation">
+            <label for="rating" class="form-label">Rating</label>
+            <fieldset class="starability-basic">
+              <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="0" aria-label="No rating." />
+              <input type="radio" id="first-rate1" name="review[rating]" value="1" required />
+              <label for="first-rate1" title="Terrible">1 star</label>
+              <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+              <label for="first-rate2" title="Not good">2 stars</label>
+              <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+              <label for="first-rate3" title="Average">3 stars</label>
+              <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+              <label for="first-rate4" title="Very good">4 stars</label>
+              <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+              <label for="first-rate5" title="Amazing">5 stars</label>
+            </fieldset>
+            <div class="invalid-feedback">Please select a rating.</div>
+            <div class="mb-3 mt-3">
+                <label for="comment" class="form-label">Comments</label>
+                <textarea name="review[comment]" id="comment" cols="30" rows="5" class="form-control" required></textarea>
+                <div class="invalid-feedback">Please submit some comments.</div>
+            </div>
+            <button type="submit" class="btn btn-dark">Submit Review</button>
+        </form>
+        <%}%>
+        <% if(listing.reviews.length > 0) { %>
+            <hr/>
+            <div class="row">
+                <p><b>All Reviews</b></p>
+                <% for(let review of listing.reviews) { %>
+                    <div class="col-5 ms-3 mb-3">
+                        <div class="card">
+                            <div class="card-body ms-3">
+                                <h5 class="card-title"><%= review.author ? review.author.username : "Unknown user" %></h5>
+                                <p class="starability-result card-text" data-rating="<%= review.rating %>">
+                                    Rated: <%= review.rating %> <%= review.rating === 1 ? "star" : "stars" %>
+                                </p>
+                                <p class="card-text"><%= review.comment %></p>
+                                <form class="mb-3 ms-3" method="POST" action="/listings/<%=listing._id%>/review/<%= review._id %>?_method=DELETE">
+                                    <button class="btn btn-sm btn-dark">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        <% } %>
+    </div>
+    <div class="col-8  mb-3">
+            <h3>Where you all be</h3>
+            <div id="map"
+                 data-coordinates="<%= JSON.stringify(listing.geometry && listing.geometry.coordinates || [80.8333, 15.9]) %>"
+                 data-title="<%= listing.title %>"
+                 data-location="<%= listing.location %>"
+                 data-country="<%= listing.country %>"></div>
+        </div>
+</div>
+<script src="/js/map.js"></script>

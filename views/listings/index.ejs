@@ -1,0 +1,99 @@
+<% layout("/layouts/boilerplate") %>
+<%=successMessage%>
+<div class="filters-row">
+  <div class="category-carousel">
+    <button class="filter-scroll-arrow filter-scroll-left" type="button" aria-label="Scroll categories left" aria-controls="filters">
+      <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+    </button>
+    <div id="filters" class="category-filters" aria-label="Listing categories">
+      <div class="filter active">
+        <i class="fa-solid fa-fire"></i><span>Trending</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-bed"></i><span>Rooms</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-mountain-city"></i><span>Iconic Cities</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-mountain"></i><span>Mountains</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-chess-rook"></i><span>Castles</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-person-swimming"></i><span>Amazing Pools</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-campground"></i><span>Camping</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-cow"></i><span>Farms</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-snowflake"></i><span>Arctic</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-umbrella-beach"></i><span>Beachfront</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-house"></i><span>Cabins</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-water"></i><span>Lakefront</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-house-chimney"></i><span>Tiny Homes</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-tree"></i><span>Countryside</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-sun"></i><span>Desert</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-ship"></i><span>Islands</span>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-leaf"></i><span>National Parks</span>
+      </div>
+    </div>
+    <button class="filter-scroll-arrow filter-scroll-right" type="button" aria-label="Scroll categories right" aria-controls="filters">
+      <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+    </button>
+  </div>
+  <div class="tax-toggle">
+    <div class="form-check form-switch">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        role="switch"
+        id="flexSwitchCheckDefault"
+      >
+      <label class="form-check-label" for="flexSwitchCheckDefault">Display total after taxes</label>
+    </div>
+  </div>
+</div>
+<% if (search && allListings.length === 0) { %>
+  <p class="search-empty-state">No listings found for “<%=search%>”.</p>
+<% } %>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 listing-grid">
+  <% for(let listing of allListings){ %>
+    <div class="col listing-item" data-category="<%=listing.category || 'Trending'%>">
+      <a href="/listings/<%=listing.id%>" class="listing-link">
+        <div class="card listing-card h-100">
+          <img src="<%=typeof listing.image === 'string' ? listing.image : (listing.image && listing.image.url) || ''%>" class="card-img-top" alt="<%=listing.title%>">
+          <div class="card-img-overlay"></div>
+          <div class="card-body">
+            <p class="card-text">
+              <b><%= listing.title %></b><br>
+              <span class="listing-price" data-price="<%= listing.price ?? '' %>">
+                &#8377;<%= listing.price == null ? "Price unavailable" : listing.price.toLocaleString("en-IN") %>/night
+              </span>
+            </p>
+          </div>
+        </div>
+      </a>
+    </div>
+ <% } %>
+</div>
